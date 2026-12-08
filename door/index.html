@@ -69,7 +69,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 <div class="app">
   <header>
     <h1><a class="back" href="../" aria-label="All projects">←</a> Rebated door</h1>
-    <p>32″ × 78″ · 812.8 × 1981.2 mm · 18 mm MDF · 6 mm rebate</p>
+    <p>32″ × 78″ · 812.8 × 1981.2 mm · 18 mm MDF · stepped rebate 9 wide</p>
   </header>
   <main>
     <section class="stage" id="stage" aria-label="3D door model">
@@ -102,16 +102,16 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <svg viewBox="0 0 300 150" role="img" aria-label="Plan section through the meeting edge, drawn at twice full size">
           <g id="sec"></g>
         </svg>
-        <p class="note">Plan view, closed. Stepped 6 / 12: the fixed strip has a 6 mm rebate from the front and the leaf a 12 mm rebate from the back, so they interlock. The leaf's 6 mm lip closes over the strip, with no see-through gap.</p>
+        <p class="note">Plan view, closed. Stepped 6 / 12: the fixed strip has a 6 mm rebate from the front and the leaf a 12 mm rebate from the back, so they interlock. The two overlap by 9 mm across the face, so there is no see-through gap.</p>
       </div>
       <div>
         <h2>Sizes (mm)</h2>
         <dl>
           <dt>Overall</dt><dd>812.8 × 1981.2 (32″ × 78″)</dd>
           <dt>Thickness</dt><dd>18 MDF</dd>
-          <dt>Opening leaf</dt><dd>732.8 visible, 738.8 with rebate lip</dd>
+          <dt>Opening leaf</dt><dd>732.8 at the front face, 723.8 at the back</dd>
           <dt>Fixed strip</dt><dd>75 visible, on the closing side, fixed to the frame</dd>
-          <dt>Rebate</dt><dd>Stepped: 6 on the fixed strip, 12 on the leaf, 6 overlap</dd>
+          <dt>Rebate</dt><dd>Stepped: 6 deep on the fixed strip, 12 deep on the leaf, 9 wide</dd>
           <dt>Gaps</dt><dd>3 at the hinge jamb, 2 at the rebate</dd>
           <dt>Edges</dt><dd>Black lipping all round</dd>
           <dt>Hardware</dt><dd>2 surface hinges on the jamb, lever handle at the fixed strip, coat hook</dd>
@@ -128,7 +128,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* Units: millimetres in the model, scaled to metres in the scene. x = across the door (latch jamb at 0),
    y = up, z = thickness (back face z=0, front face z=18; the leaf swings toward +z). */
 const mm=v=>v/1000;
-const W=812.8, H=1981.2, T=18, R=6, ZS=12, GJ=3, GR=2, FIX=75;   // ZS: the step sits 12 from the back, 6 from the front
+const W=812.8, H=1981.2, T=18, R=9, ZS=12, GJ=3, GR=2, FIX=75;   // ZS: the step sits 12 from the back, 6 from the front
 // leaf: front half reaches 735.8, back half stops at 729.8; fixed strip: front from 737.8, back lip from 731.8
 const LX0=GJ, LF=W-FIX-GR, LB=W-FIX-R-GR, SF=W-FIX, SB=W-FIX-R;
 const PIV={x:0, z:T+3};                  // hinges on the far jamb; the leaf closes onto the fixed strip
@@ -265,7 +265,7 @@ function drawSection(){
     r(LF-26,ZS,LF,T,fill), r(LB-26,0,LB,ZS,fill),        // leaf (cut off at the left)
     r(SF,ZS,SF+30,T,fill), r(SB,0,SF+30,ZS,fill),        // fixed strip (cut off at the right)
     `<line x1="${X(LB-26)}" y1="${Z(T)-4}" x2="${X(LB-26)}" y2="${Z(0)+4}" stroke="${css('--muted')}" stroke-dasharray="3 3"/>`,
-    dimH(LB,LF,Z(T)-20,'6 rebate'), dimV(0,T,X(SF+30)+8,'18'), dimV(0,ZS,X(LB-26)-12,'12'), dimV(ZS,T,X(LB-26)-12,'6'),
+    dimH(LB,LF,Z(T)-20,'9 rebate'), dimV(0,T,X(SF+30)+8,'18'), dimV(0,ZS,X(LB-26)-12,'12'), dimV(ZS,T,X(LB-26)-12,'6'),
     lab(X(LF-22),Z(0)+22,'leaf'), lab(X(SF+28),Z(0)+22,'fixed 75 strip','end'), lab(8,Z(T)+4,'front'), lab(8,Z(0),'back'),
     lab(X(SF)+2,Z(T)+12+2*s,'2 gap')
   ].join('');
