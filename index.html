@@ -28,12 +28,12 @@ body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--sans)}
 .wrap{position:relative;min-height:100%;display:grid;place-items:center;
   padding-block:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.menu{width:min(720px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;
+.menu{width:min(1020px,100%);background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;
   box-shadow:0 30px 80px rgb(0 0 0 / .18),0 2px 8px rgb(0 0 0 / .06)}
 .brand{margin:0;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
 h1{margin:6px 0 4px;font:400 40px/1.05 var(--display);letter-spacing:-.01em;text-wrap:balance}
 .lede{margin:0 0 22px;color:var(--muted)}
-.items{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .item{display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:inherit;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);
   transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
 .item:hover{transform:translateY(-3px);border-color:var(--accent);box-shadow:0 12px 30px rgb(0 0 0 / .12)}
@@ -47,6 +47,7 @@ h1{margin:6px 0 4px;font:400 40px/1.05 var(--display);letter-spacing:-.01em;text
 .desc{margin:0;color:var(--muted);font-size:13.5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .tags span{font-size:11.5px;font-weight:500;color:var(--accent);background:var(--accent-soft);border-radius:99px;padding:3px 9px}
+@media (max-width:900px){.items{grid-template-columns:1fr 1fr}}
 @media (max-width:620px){.items{grid-template-columns:1fr}.menu{padding:20px}h1{font-size:34px}}
 @media (prefers-reduced-motion:reduce){.item,.name span:last-child{transition:none}}
 </style>
@@ -57,7 +58,7 @@ h1{margin:6px 0 4px;font:400 40px/1.05 var(--display);letter-spacing:-.01em;text
   <main class="menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
     <p class="brand">Munash Prime</p>
     <h1 id="menu-title">Choose a project</h1>
-    <p class="lede">Open a kitchen in 3D. Rotate, walk in, and download the drawings.</p>
+    <p class="lede">Open a project in 3D. Rotate, walk in, and download the drawings.</p>
     <nav class="items" aria-label="Projects">
       <a class="item" href="mprime/" id="open-mprime">
         <div class="thumb"><img src="assets/mprime.jpg" alt="Mprime kitchenette: sink wall and coffee station in grey with black granite"></div>
@@ -73,6 +74,14 @@ h1{margin:6px 0 4px;font:400 40px/1.05 var(--display);letter-spacing:-.01em;text
           <div class="name"><span>Awes</span><span aria-hidden="true">→</span></div>
           <p class="desc">Kitchen studio: compare three styles, two layouts, 10 colour schemes and two island options.</p>
           <div class="tags"><span>Modern</span><span>Mediterranean</span><span>Farmhouse</span></div>
+        </div>
+      </a>
+      <a class="item" href="door/" id="open-door">
+        <div class="thumb"><img src="assets/door.jpg" alt="Rebated MDF door in light brown with black edge lipping, shown open"></div>
+        <div class="body">
+          <div class="name"><span>Rebated door</span><span aria-hidden="true">→</span></div>
+          <p class="desc">32″ × 78″ MDF door with a fixed 75 mm strip and a 6 mm rebate, shown open.</p>
+          <div class="tags"><span>3D model</span><span>Cream or light brown</span></div>
         </div>
       </a>
     </nav>

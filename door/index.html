@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Munash Prime · Rebated Door</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0}
+img{max-width:100%}
+[hidden]{display:none!important}
+/* Layout: the door fills the stage; a slim spec rail beside it holds finish, opening angle and a to-scale rebate section */
+:root{
+  --bg:#f2efe9; --panel:#fbfaf7; --fg:#1d1b18; --muted:#6c665c; --line:#e0dbd1;
+  --accent:#2f2a24; --accent-soft:#ece6dc; --accent-fg:#fbfaf7; --stage:#e7e2d9; --dim:#a4521f;
+  --display:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --sans:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#161513; --panel:#1f1d1a; --fg:#eeebe5; --muted:#a39c90; --line:#33302b;
+  --accent:#e9dfcd; --accent-soft:#2c2823; --accent-fg:#1a1815; --stage:#25221e; --dim:#e09a63; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#161513; --panel:#1f1d1a; --fg:#eeebe5; --muted:#a39c90; --line:#33302b;
+  --accent:#e9dfcd; --accent-soft:#2c2823; --accent-fg:#1a1815; --stage:#25221e; --dim:#e09a63; color-scheme:dark}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:14px;line-height:1.45}
+.app{box-sizing:border-box;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;padding-block:12px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{display:flex;align-items:baseline;justify-content:space-between;gap:6px 20px;flex-wrap:wrap}
+header h1{margin:0;font:400 30px/1 var(--display);letter-spacing:-.01em}
+.back{color:var(--muted);text-decoration:none;font-family:var(--sans);font-size:20px;margin-right:6px}
+.back:hover{color:var(--fg)}
+header p{margin:0;color:var(--muted);font:12.5px var(--mono)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:12px;min-height:0}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:var(--stage);min-height:0}
+.stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.views{position:absolute;top:12px;left:12px;display:flex;flex-wrap:wrap;gap:4px;padding:3px;max-width:calc(100% - 24px);
+  background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:10px}
+.views button{font:500 13px var(--sans);color:var(--fg);background:transparent;border:0;border-radius:7px;padding:7px 10px;cursor:pointer}
+.views button:hover{background:var(--accent-soft)}
+.views button[aria-pressed="true"]{background:var(--accent);color:var(--accent-fg)}
+.hint{position:absolute;left:12px;bottom:12px;margin:0;font-size:12px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:5px 9px;max-width:calc(100% - 24px)}
+aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:auto;min-height:0;padding:16px;display:grid;gap:18px;align-content:start}
+aside h2{margin:0 0 8px;font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;border:1px solid var(--line);border-radius:9px}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;font:500 13px var(--sans);color:var(--fg);background:transparent;border:0;border-radius:7px;padding:8px;cursor:pointer}
+.seg button[aria-checked="true"]{background:var(--accent);color:var(--accent-fg)}
+.chip{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px #111 inset,0 0 0 1px rgb(255 255 255 / .4)}
+.row{display:flex;align-items:center;gap:10px}
+input[type=range]{flex:1;accent-color:var(--accent)}
+.deg{font:500 13px var(--mono);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.quick{display:flex;gap:6px;margin-top:8px}
+.quick button{flex:1;font:500 12px var(--sans);color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:7px;padding:6px;cursor:pointer}
+.quick button:hover{border-color:var(--accent)}
+dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;font-size:13px}
+dt{color:var(--muted)} dd{margin:0;font-variant-numeric:tabular-nums}
+.section svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:8px}
+.note{margin:6px 0 0;font-size:12px;color:var(--muted)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:860px){html,body{height:auto}.app{height:auto}main{grid-template-columns:minmax(0,1fr)}.stage{height:62vh;min-height:360px}aside{overflow:visible}}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1><a class="back" href="../" aria-label="All projects">←</a> Rebated door</h1>
+    <p>32″ × 78″ · 812.8 × 1981.2 mm · 18 mm MDF · 6 mm rebate</p>
+  </header>
+  <main>
+    <section class="stage" id="stage" aria-label="3D door model">
+      <nav class="views" aria-label="Camera views">
+        <button id="v-over" data-view="over" aria-pressed="true">Overview</button>
+        <button id="v-front" data-view="front" aria-pressed="false">Front</button>
+        <button id="v-back" data-view="back" aria-pressed="false">Back</button>
+        <button id="v-rebate" data-view="rebate" aria-pressed="false">Rebate detail</button>
+      </nav>
+      <p class="hint" id="hint">Drag to look around · scroll or pinch to zoom · right-drag to pan</p>
+    </section>
+    <aside>
+      <div>
+        <h2>Finish</h2>
+        <div class="seg" role="radiogroup" aria-label="Finish">
+          <button role="radio" id="f-oak" data-finish="oak" aria-checked="true"><span class="chip" style="background:#c9a77c"></span>Light brown</button>
+          <button role="radio" id="f-cream" data-finish="cream" aria-checked="false"><span class="chip" style="background:#ece2cc"></span>Cream</button>
+        </div>
+        <p class="note">Every edge has black lipping, including inside the rebate.</p>
+      </div>
+      <div>
+        <h2>Opening</h2>
+        <div class="row"><input type="range" id="angle" min="0" max="100" value="60" aria-label="Opening angle in degrees"><span class="deg" id="deg">60°</span></div>
+        <div class="quick">
+          <button id="q0" data-a="0">Closed</button><button id="q45" data-a="45">Half</button><button id="q90" data-a="90">Open</button>
+        </div>
+      </div>
+      <div class="section">
+        <h2>Section at the rebate (2 : 1)</h2>
+        <svg viewBox="0 0 300 150" role="img" aria-label="Plan section through the meeting edge, drawn at twice full size">
+          <g id="sec"></g>
+        </svg>
+        <p class="note">Plan view, closed. The leaf's front half and the fixed strip's back half each run 6 mm past the joint, so the two overlap and there is no see-through gap.</p>
+      </div>
+      <div>
+        <h2>Sizes (mm)</h2>
+        <dl>
+          <dt>Overall</dt><dd>812.8 × 1981.2 (32″ × 78″)</dd>
+          <dt>Thickness</dt><dd>18 MDF</dd>
+          <dt>Opening leaf</dt><dd>732.8 visible, 738.8 with rebate lip</dd>
+          <dt>Fixed strip</dt><dd>75 visible, fixed to the frame</dd>
+          <dt>Rebate</dt><dd>6 deep × 9 (half the thickness)</dd>
+          <dt>Gaps</dt><dd>3 at the latch jamb, 2 at the rebate</dd>
+          <dt>Edges</dt><dd>Black lipping all round</dd>
+          <dt>Hardware</dt><dd>2 surface hinges, lever handle, coat hook</dd>
+        </dl>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+/* Units: millimetres in the model, scaled to metres in the scene. x = across the door (latch jamb at 0),
+   y = up, z = thickness (back face z=0, front face z=18; the leaf swings toward +z). */
+const mm=v=>v/1000;
+const W=812.8, H=1981.2, T=18, R=6, HALF=9, GJ=3, GR=2, FIX=75;
+// leaf: front half reaches 735.8, back half stops at 729.8; fixed strip: front from 737.8, back lip from 731.8
+const LX0=GJ, LF=W-FIX-GR, LB=W-FIX-R-GR, SF=W-FIX, SB=W-FIX-R;
+const PIV={x:(LF+SF)/2, z:T+3};          // hinge knuckle sits on the front face at the joint
+
+const stage=document.getElementById('stage');
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.outputEncoding=THREE.sRGBEncoding; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=.95;
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene=new THREE.Scene();
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function syncBg(){scene.background=new THREE.Color(css('--stage')||'#e7e2d9')}
+syncBg(); try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncBg)}catch(e){}
+new MutationObserver(syncBg).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+const camera=new THREE.PerspectiveCamera(38,1,.01,50);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true; controls.dampingFactor=.08; controls.minDistance=.08; controls.maxDistance=8; controls.maxPolarAngle=Math.PI*.97;
+
+/* lights */
+scene.add(new THREE.HemisphereLight(0xfffaf0,0x8a8070,.55));
+const key=new THREE.DirectionalLight(0xfff3e2,1.05); key.position.set(2.2,3.2,3.2); key.target.position.set(.4,1,0);
+key.castShadow=true; key.shadow.mapSize.set(2048,2048); key.shadow.radius=4; key.shadow.bias=-.0003; key.shadow.normalBias=.01;
+Object.assign(key.shadow.camera,{left:-2,right:2,top:2.4,bottom:-.4,near:.5,far:10}); scene.add(key,key.target);
+const rim=new THREE.DirectionalLight(0xe8eeff,.35); rim.position.set(-2,2,-2.5); scene.add(rim);
+
+/* textures */
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647,(seed-1)/2147483646);
+function grain(base,dark,light){
+  const c=document.createElement('canvas'); c.width=c.height=1024; const g=c.getContext('2d'); seed=11;
+  g.fillStyle=base; g.fillRect(0,0,1024,1024);
+  for(let i=0;i<60;i++){g.fillStyle=(rnd()<.5?dark:light)+'14'; g.fillRect(rnd()*1024,0,6+rnd()*50,1024);}
+  for(let i=0;i<900;i++){const x=rnd()*1024, a=1+rnd()*4, f=.003+rnd()*.008, ph=rnd()*6;
+    g.strokeStyle=(rnd()<.6?dark:light)+(rnd()<.5?'22':'38'); g.lineWidth=.6+rnd()*1.6; g.beginPath(); g.moveTo(x,0);
+    for(let y=0;y<=1024;y+=32)g.lineTo(x+Math.sin(y*f+ph)*a,y); g.stroke();}
+  const t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.encoding=THREE.sRGBEncoding;
+  t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()); t.repeat.set(1/.6,1/1.6); return t;
+}
+const FIN={
+  oak:new THREE.MeshStandardMaterial({map:grain('#c9a77c','#9c7a52','#e0c49c'),roughness:.5}),
+  cream:new THREE.MeshStandardMaterial({color:'#ece2cc',roughness:.42})
+};
+const LIP=new THREE.MeshStandardMaterial({color:'#121212',roughness:.38,metalness:.05});
+const STEEL=new THREE.MeshStandardMaterial({color:'#cfd3d6',metalness:.9,roughness:.28});
+const FRAME=new THREE.MeshStandardMaterial({color:'#2c2c2c',metalness:.4,roughness:.45});
+let finish=FIN.oak;
+const finishMeshes=[];
+
+/* box in mm with lipping on the four edge faces and the finish on front (+z) and back (-z) unless told otherwise */
+function piece(parent,x0,y0,z0,w,h,d,faces){
+  const g=new THREE.BoxGeometry(mm(w),mm(h),mm(d));
+  const uv=g.attributes.uv; for(let i=0;i<uv.count;i++){const f=Math.floor(i/4); const su=f<2?mm(d):mm(w), sv=f<2?mm(h):(f<4?mm(d):mm(h)); uv.setXY(i,uv.getX(i)*su,uv.getY(i)*sv);}
+  const f=Object.assign({pz:'fin',nz:'fin'},faces||{});
+  const mats=['px','nx','py','ny','pz','nz'].map(k=>(f[k]||'lip')==='fin'?finish:LIP);
+  const m=new THREE.Mesh(g,mats); m.position.set(mm(x0+w/2),mm(y0+h/2),mm(z0+d/2)); m.castShadow=m.receiveShadow=true;
+  m.userData.faces=f; finishMeshes.push(m); parent.add(m); return m;
+}
+function refinish(){for(const m of finishMeshes){const f=m.userData.faces; m.material=['px','nx','py','ny','pz','nz'].map(k=>(f[k]||'lip')==='fin'?finish:LIP);}}
+function cyl(parent,r,h,x,y,z,mat,axis){const m=new THREE.Mesh(new THREE.CylinderGeometry(mm(r),mm(r),mm(h),24),mat); if(axis==='z')m.rotation.x=Math.PI/2; if(axis==='x')m.rotation.z=Math.PI/2; m.position.set(mm(x),mm(y),mm(z)); m.castShadow=true; parent.add(m); return m;}
+function box(parent,x0,y0,z0,w,h,d,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(mm(w),mm(h),mm(d)),mat); m.position.set(mm(x0+w/2),mm(y0+h/2),mm(z0+d/2)); m.castShadow=m.receiveShadow=true; parent.add(m); return m;}
+
+/* floor + frame */
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(8,8),new THREE.MeshStandardMaterial({color:'#d9d3c7',roughness:.95}));
+floor.rotation.x=-Math.PI/2; floor.receiveShadow=true; scene.add(floor);
+const FW=35, FD=40;   // slim steel frame: 35 face, 40 deep
+box(scene,-FW,0,-11,FW,H+FW,FD,FRAME); box(scene,W,0,-11,FW,H+FW,FD,FRAME); const head=box(scene,-FW,H,-11,W+2*FW,FW,FD,FRAME);
+
+/* fixed strip: 75 visible on the front, back half reaches 6 past the joint */
+const strip=new THREE.Group(); scene.add(strip);
+piece(strip,SF,0,HALF,W-SF,H,HALF,{nz:'lip'});            // front half (its back face sits on the back half: hidden)
+piece(strip,SB,0,0,W-SB,H,HALF,{pz:'lip'});               // back half with the 6 mm lip; its exposed front step is lipped
+
+/* opening leaf, hinged at the joint */
+const hinge=new THREE.Group(); hinge.position.set(mm(PIV.x),0,mm(PIV.z)); scene.add(hinge);
+const leaf=new THREE.Group(); leaf.position.set(-mm(PIV.x),0,-mm(PIV.z)); hinge.add(leaf);
+piece(leaf,LX0,0,HALF,LF-LX0,H,HALF,{nz:'lip'});          // front half with the 6 mm lip over the strip
+piece(leaf,LX0,0,0,LB-LX0,H,HALF,{pz:'lip'});             // back half stops short; the step it leaves is lipped
+
+/* surface hinges spanning the joint (like the photo) */
+for(const y of [260,H-300]){
+  const yc=y; cyl(scene,7,90,PIV.x,yc,PIV.z+4,STEEL);                                  // knuckle
+  box(strip,PIV.x+4,yc-45,T,34,90,3,STEEL);                                             // plate on the fixed strip
+  box(leaf,PIV.x-38,yc-45,T,34,90,3,STEEL);                                             // plate on the leaf (moves with it)
+}
+/* lever handle both faces, coat hook on the back */
+const HX=LX0+60, HY=1000;
+for(const side of [1,-1]){
+  const z=side>0?T:0;
+  cyl(leaf,26,8,HX,HY,z+side*4,STEEL,'z');
+  cyl(leaf,9,46,HX,HY,z+side*26,STEEL,'z');
+  const lv=cyl(leaf,9,120,HX+60,HY,z+side*46,STEEL,'x');
+}
+cyl(leaf,22,6,HX,HY-110,T+3,STEEL,'z'); cyl(leaf,8,10,HX,HY-110,T+9,STEEL,'z');          // indicator bolt
+cyl(leaf,14,6,(LX0+LF)/2,H-180,-3,STEEL,'z'); const hk=cyl(leaf,6,70,(LX0+LF)/2,H-150,-36,STEEL); hk.rotation.x=.6;
+
+/* opening */
+const angEl=document.getElementById('angle'), degEl=document.getElementById('deg');
+let target=60, cur=60;
+function setAngle(a){target=a; angEl.value=a; degEl.textContent=Math.round(a)+'°';}
+angEl.addEventListener('input',()=>{setAngle(+angEl.value); cur=target;});
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>setAngle(+b.dataset.a)));
+
+/* finish */
+document.querySelectorAll('[data-finish]').forEach(b=>b.addEventListener('click',()=>{
+  finish=FIN[b.dataset.finish]; refinish(); drawSection();
+  document.querySelectorAll('[data-finish]').forEach(x=>x.setAttribute('aria-checked',String(x===b)));
+}));
+
+/* views */
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+const VIEWS={
+  over:{p:V(2.6,1.75,3.6),t:V(.42,.98,.25)},
+  front:{p:V(.41,1.05,3.0),t:V(.41,1.0,0)},
+  back:{p:V(.41,1.05,-3.0),t:V(.41,1.0,0)},
+  rebate:{p:V(mm(PIV.x)+.03,mm(H)+.26,.30),t:V(mm(PIV.x)-.02,mm(H)-.02,mm(T/2))}
+};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; let tw=null;
+function fly(n){const v=VIEWS[n]; document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===n)));
+  if(reduce){camera.position.copy(v.p);controls.target.copy(v.t);return;} tw={p0:camera.position.clone(),t0:controls.target.clone(),p1:v.p,t1:v.t,k:0};}
+document.querySelectorAll('.views button').forEach(b=>b.addEventListener('click',()=>{fly(b.dataset.view); if(b.dataset.view==='rebate')setAngle(35);}));
+camera.position.copy(VIEWS.over.p); controls.target.copy(VIEWS.over.t);
+if(matchMedia('(pointer: coarse)').matches)document.getElementById('hint').textContent='Drag to look around · pinch to zoom · two-finger drag to pan';
+
+/* to-scale section of the joint (closed): 2 px per mm in the 300 × 150 box */
+function drawSection(){
+  const g=document.getElementById('sec'), s=4, ox=165-PIV.x*s, oz=48;   // 4 svg units per mm, centred on the joint
+  const fill=finish===FIN.oak?'#c9a77c':'#ece2cc', X=x=>ox+x*s, Z=z=>oz+(T-z)*s;
+  const r=(x0,z0,x1,z1,f)=>`<rect x="${X(x0)}" y="${Z(z1)}" width="${(x1-x0)*s}" height="${(z1-z0)*s}" fill="${f}" stroke="#111" stroke-width="2"/>`;
+  const dimH=(x0,x1,y,t)=>`<g stroke="${css('--dim')}" fill="${css('--dim')}" font-family="JetBrains Mono,monospace" font-size="10"><line x1="${X(x0)}" y1="${y}" x2="${X(x1)}" y2="${y}"/><line x1="${X(x0)}" y1="${y-4}" x2="${X(x0)}" y2="${y+4}"/><line x1="${X(x1)}" y1="${y-4}" x2="${X(x1)}" y2="${y+4}"/><text x="${(X(x0)+X(x1))/2}" y="${y-5}" text-anchor="middle" stroke="none">${t}</text></g>`;
+  const dimV=(z0,z1,x,t)=>`<g stroke="${css('--dim')}" fill="${css('--dim')}" font-family="JetBrains Mono,monospace" font-size="10"><line x1="${x}" y1="${Z(z0)}" x2="${x}" y2="${Z(z1)}"/><line x1="${x-4}" y1="${Z(z0)}" x2="${x+4}" y2="${Z(z0)}"/><line x1="${x-4}" y1="${Z(z1)}" x2="${x+4}" y2="${Z(z1)}"/><text x="${x+6}" y="${(Z(z0)+Z(z1))/2+3}" stroke="none">${t}</text></g>`;
+  const lab=(x,y,t,a)=>`<text x="${x}" y="${y}" font-family="Instrument Sans,system-ui,sans-serif" font-size="11" fill="${css('--muted')}" text-anchor="${a||'start'}">${t}</text>`;
+  g.innerHTML=[
+    r(LF-26,HALF,LF,T,fill), r(LB-26,0,LB,HALF,fill),        // leaf (cut off at the left)
+    r(SF,HALF,SF+30,T,fill), r(SB,0,SF+30,HALF,fill),        // fixed strip (cut off at the right)
+    `<line x1="${X(LB-26)}" y1="${Z(T)-4}" x2="${X(LB-26)}" y2="${Z(0)+4}" stroke="${css('--muted')}" stroke-dasharray="3 3"/>`,
+    dimH(LB,LF,Z(T)-20,'6 rebate'), dimV(0,T,X(SF+30)+8,'18'), dimV(0,HALF,X(LB-26)-12,'9'),
+    lab(X(LF-22),Z(0)+22,'leaf'), lab(X(SF+28),Z(0)+22,'fixed 75 strip','end'), lab(8,Z(T)+4,'front'), lab(8,Z(0),'back'),
+    lab(X(SF)+2,Z(T)+12+2*s,'2 gap')
+  ].join('');
+}
+drawSection();
+
+function resize(){const w=stage.clientWidth,h=stage.clientHeight; if(!w||!h)return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage); resize();
+let last=performance.now();
+(function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  cur+=(target-cur)*Math.min(1,dt*(reduce?60:6)); hinge.rotation.y=THREE.MathUtils.degToRad(cur);
+  if(tw){tw.k=Math.min(1,tw.k+dt/.9); const e=tw.k<.5?2*tw.k*tw.k:1-Math.pow(-2*tw.k+2,2)/2; camera.position.lerpVectors(tw.p0,tw.p1,e); controls.target.lerpVectors(tw.t0,tw.t1,e); if(tw.k>=1)tw=null;}
+  controls.update(); head.visible=camera.position.y<mm(H+FW)+.02; renderer.render(scene,camera); requestAnimationFrame(loop);
+})(last);
+window.__door={setAngle,fly,VIEWS,camera,controls};
+})();
+</script>
+
+</body>
+</html>
