@@ -102,7 +102,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
         <svg viewBox="0 0 300 150" role="img" aria-label="Plan section through the meeting edge, drawn at twice full size">
           <g id="sec"></g>
         </svg>
-        <p class="note">Plan view, closed. The leaf's front half and the fixed strip's back half each run 6 mm past the joint, so the two overlap and there is no see-through gap.</p>
+        <p class="note">Plan view, closed. Stepped 6 / 12: the fixed strip has a 6 mm rebate from the front and the leaf a 12 mm rebate from the back, so they interlock. The leaf's 6 mm lip closes over the strip, with no see-through gap.</p>
       </div>
       <div>
         <h2>Sizes (mm)</h2>
@@ -110,11 +110,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
           <dt>Overall</dt><dd>812.8 × 1981.2 (32″ × 78″)</dd>
           <dt>Thickness</dt><dd>18 MDF</dd>
           <dt>Opening leaf</dt><dd>732.8 visible, 738.8 with rebate lip</dd>
-          <dt>Fixed strip</dt><dd>75 visible, fixed to the frame</dd>
-          <dt>Rebate</dt><dd>6 deep × 9 (half the thickness)</dd>
-          <dt>Gaps</dt><dd>3 at the latch jamb, 2 at the rebate</dd>
+          <dt>Fixed strip</dt><dd>75 visible, on the closing side, fixed to the frame</dd>
+          <dt>Rebate</dt><dd>Stepped: 6 on the fixed strip, 12 on the leaf, 6 overlap</dd>
+          <dt>Gaps</dt><dd>3 at the hinge jamb, 2 at the rebate</dd>
           <dt>Edges</dt><dd>Black lipping all round</dd>
-          <dt>Hardware</dt><dd>2 surface hinges, lever handle, coat hook</dd>
+          <dt>Hardware</dt><dd>2 surface hinges on the jamb, lever handle at the fixed strip, coat hook</dd>
         </dl>
       </div>
     </aside>
@@ -128,10 +128,11 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 /* Units: millimetres in the model, scaled to metres in the scene. x = across the door (latch jamb at 0),
    y = up, z = thickness (back face z=0, front face z=18; the leaf swings toward +z). */
 const mm=v=>v/1000;
-const W=812.8, H=1981.2, T=18, R=6, HALF=9, GJ=3, GR=2, FIX=75;
+const W=812.8, H=1981.2, T=18, R=6, ZS=12, GJ=3, GR=2, FIX=75;   // ZS: the step sits 12 from the back, 6 from the front
 // leaf: front half reaches 735.8, back half stops at 729.8; fixed strip: front from 737.8, back lip from 731.8
 const LX0=GJ, LF=W-FIX-GR, LB=W-FIX-R-GR, SF=W-FIX, SB=W-FIX-R;
-const PIV={x:(LF+SF)/2, z:T+3};          // hinge knuckle sits on the front face at the joint
+const PIV={x:0, z:T+3};                  // hinges on the far jamb; the leaf closes onto the fixed strip
+const JX=(LF+SF)/2;                       // the stepped joint
 
 const stage=document.getElementById('stage');
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -198,28 +199,28 @@ box(scene,-FW,0,-11,FW,H+FW,FD,FRAME); box(scene,W,0,-11,FW,H+FW,FD,FRAME); cons
 
 /* fixed strip: 75 visible on the front, back half reaches 6 past the joint */
 const strip=new THREE.Group(); scene.add(strip);
-piece(strip,SF,0,HALF,W-SF,H,HALF,{nz:'lip'});            // front half (its back face sits on the back half: hidden)
-piece(strip,SB,0,0,W-SB,H,HALF,{pz:'lip'});               // back half with the 6 mm lip; its exposed front step is lipped
+piece(strip,SF,0,ZS,W-SF,H,T-ZS,{nz:'lip'});               // front 6: 6 mm rebate cut from the front
+piece(strip,SB,0,0,W-SB,H,ZS,{pz:'lip'});                  // back 12 runs 6 past the joint; its exposed step is lipped
 
 /* opening leaf, hinged at the joint */
 const hinge=new THREE.Group(); hinge.position.set(mm(PIV.x),0,mm(PIV.z)); scene.add(hinge);
 const leaf=new THREE.Group(); leaf.position.set(-mm(PIV.x),0,-mm(PIV.z)); hinge.add(leaf);
-piece(leaf,LX0,0,HALF,LF-LX0,H,HALF,{nz:'lip'});          // front half with the 6 mm lip over the strip
-piece(leaf,LX0,0,0,LB-LX0,H,HALF,{pz:'lip'});             // back half stops short; the step it leaves is lipped
+piece(leaf,LX0,0,ZS,LF-LX0,H,T-ZS,{nz:'lip'});             // front 6 mm lip laps over the strip
+piece(leaf,LX0,0,0,LB-LX0,H,ZS,{pz:'lip'});                // 12 mm rebate cut from the back; its step is lipped
 
 /* surface hinges spanning the joint (like the photo) */
 for(const y of [260,H-300]){
-  const yc=y; cyl(scene,7,90,PIV.x,yc,PIV.z+4,STEEL);                                  // knuckle
-  box(strip,PIV.x+4,yc-45,T,34,90,3,STEEL);                                             // plate on the fixed strip
-  box(leaf,PIV.x-38,yc-45,T,34,90,3,STEEL);                                             // plate on the leaf (moves with it)
+  const yc=y; cyl(scene,7,90,PIV.x,yc,PIV.z+4,STEEL);                                  // knuckle at the jamb
+  box(scene,-34,yc-45,29,30,90,3,STEEL);                                                // plate on the frame
+  box(leaf,PIV.x+6,yc-45,T,34,90,3,STEEL);                                              // plate on the leaf (moves with it)
 }
 /* lever handle both faces, coat hook on the back */
-const HX=LX0+60, HY=1000;
+const HX=LF-60, HY=1000;   // handle on the closing edge, next to the fixed strip
 for(const side of [1,-1]){
   const z=side>0?T:0;
   cyl(leaf,26,8,HX,HY,z+side*4,STEEL,'z');
   cyl(leaf,9,46,HX,HY,z+side*26,STEEL,'z');
-  const lv=cyl(leaf,9,120,HX+60,HY,z+side*46,STEEL,'x');
+  const lv=cyl(leaf,9,120,HX-60,HY,z+side*46,STEEL,'x');
 }
 cyl(leaf,22,6,HX,HY-110,T+3,STEEL,'z'); cyl(leaf,8,10,HX,HY-110,T+9,STEEL,'z');          // indicator bolt
 cyl(leaf,14,6,(LX0+LF)/2,H-180,-3,STEEL,'z'); const hk=cyl(leaf,6,70,(LX0+LF)/2,H-150,-36,STEEL); hk.rotation.x=.6;
@@ -240,10 +241,10 @@ document.querySelectorAll('[data-finish]').forEach(b=>b.addEventListener('click'
 /* views */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const VIEWS={
-  over:{p:V(2.6,1.75,3.6),t:V(.42,.98,.25)},
+  over:{p:V(-1.35,1.6,3.0),t:V(.38,.98,.3)},
   front:{p:V(.41,1.05,3.0),t:V(.41,1.0,0)},
   back:{p:V(.41,1.05,-3.0),t:V(.41,1.0,0)},
-  rebate:{p:V(mm(PIV.x)+.03,mm(H)+.26,.30),t:V(mm(PIV.x)-.02,mm(H)-.02,mm(T/2))}
+  rebate:{p:V(mm(JX)-.03,mm(H)+.26,.30),t:V(mm(JX)+.02,mm(H)-.02,mm(T/2))}
 };
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches; let tw=null;
 function fly(n){const v=VIEWS[n]; document.querySelectorAll('.views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===n)));
@@ -254,17 +255,17 @@ if(matchMedia('(pointer: coarse)').matches)document.getElementById('hint').textC
 
 /* to-scale section of the joint (closed): 2 px per mm in the 300 × 150 box */
 function drawSection(){
-  const g=document.getElementById('sec'), s=4, ox=165-PIV.x*s, oz=48;   // 4 svg units per mm, centred on the joint
+  const g=document.getElementById('sec'), s=4, ox=165-JX*s, oz=48;   // 4 svg units per mm, centred on the joint
   const fill=finish===FIN.oak?'#c9a77c':'#ece2cc', X=x=>ox+x*s, Z=z=>oz+(T-z)*s;
   const r=(x0,z0,x1,z1,f)=>`<rect x="${X(x0)}" y="${Z(z1)}" width="${(x1-x0)*s}" height="${(z1-z0)*s}" fill="${f}" stroke="#111" stroke-width="2"/>`;
   const dimH=(x0,x1,y,t)=>`<g stroke="${css('--dim')}" fill="${css('--dim')}" font-family="JetBrains Mono,monospace" font-size="10"><line x1="${X(x0)}" y1="${y}" x2="${X(x1)}" y2="${y}"/><line x1="${X(x0)}" y1="${y-4}" x2="${X(x0)}" y2="${y+4}"/><line x1="${X(x1)}" y1="${y-4}" x2="${X(x1)}" y2="${y+4}"/><text x="${(X(x0)+X(x1))/2}" y="${y-5}" text-anchor="middle" stroke="none">${t}</text></g>`;
   const dimV=(z0,z1,x,t)=>`<g stroke="${css('--dim')}" fill="${css('--dim')}" font-family="JetBrains Mono,monospace" font-size="10"><line x1="${x}" y1="${Z(z0)}" x2="${x}" y2="${Z(z1)}"/><line x1="${x-4}" y1="${Z(z0)}" x2="${x+4}" y2="${Z(z0)}"/><line x1="${x-4}" y1="${Z(z1)}" x2="${x+4}" y2="${Z(z1)}"/><text x="${x+6}" y="${(Z(z0)+Z(z1))/2+3}" stroke="none">${t}</text></g>`;
   const lab=(x,y,t,a)=>`<text x="${x}" y="${y}" font-family="Instrument Sans,system-ui,sans-serif" font-size="11" fill="${css('--muted')}" text-anchor="${a||'start'}">${t}</text>`;
   g.innerHTML=[
-    r(LF-26,HALF,LF,T,fill), r(LB-26,0,LB,HALF,fill),        // leaf (cut off at the left)
-    r(SF,HALF,SF+30,T,fill), r(SB,0,SF+30,HALF,fill),        // fixed strip (cut off at the right)
+    r(LF-26,ZS,LF,T,fill), r(LB-26,0,LB,ZS,fill),        // leaf (cut off at the left)
+    r(SF,ZS,SF+30,T,fill), r(SB,0,SF+30,ZS,fill),        // fixed strip (cut off at the right)
     `<line x1="${X(LB-26)}" y1="${Z(T)-4}" x2="${X(LB-26)}" y2="${Z(0)+4}" stroke="${css('--muted')}" stroke-dasharray="3 3"/>`,
-    dimH(LB,LF,Z(T)-20,'6 rebate'), dimV(0,T,X(SF+30)+8,'18'), dimV(0,HALF,X(LB-26)-12,'9'),
+    dimH(LB,LF,Z(T)-20,'6 rebate'), dimV(0,T,X(SF+30)+8,'18'), dimV(0,ZS,X(LB-26)-12,'12'), dimV(ZS,T,X(LB-26)-12,'6'),
     lab(X(LF-22),Z(0)+22,'leaf'), lab(X(SF+28),Z(0)+22,'fixed 75 strip','end'), lab(8,Z(T)+4,'front'), lab(8,Z(0),'back'),
     lab(X(SF)+2,Z(T)+12+2*s,'2 gap')
   ].join('');
@@ -276,7 +277,7 @@ new ResizeObserver(resize).observe(stage); resize();
 let last=performance.now();
 (function loop(now){
   const dt=Math.min(.05,(now-last)/1000); last=now;
-  cur+=(target-cur)*Math.min(1,dt*(reduce?60:6)); hinge.rotation.y=THREE.MathUtils.degToRad(cur);
+  cur+=(target-cur)*Math.min(1,dt*(reduce?60:6)); hinge.rotation.y=-THREE.MathUtils.degToRad(cur);
   if(tw){tw.k=Math.min(1,tw.k+dt/.9); const e=tw.k<.5?2*tw.k*tw.k:1-Math.pow(-2*tw.k+2,2)/2; camera.position.lerpVectors(tw.p0,tw.p1,e); controls.target.lerpVectors(tw.t0,tw.t1,e); if(tw.k>=1)tw=null;}
   controls.update(); head.visible=camera.position.y<mm(H+FW)+.02; renderer.render(scene,camera); requestAnimationFrame(loop);
 })(last);
